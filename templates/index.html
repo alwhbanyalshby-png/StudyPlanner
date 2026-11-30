@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyPlanner | Smart Academic Task & GPA Tracker</title>
+  <style>
+    :root {
+      --primary: #0f6b63;
+      --primary-dark: #0a4f49;
+      --primary-light: #e6f4f2;
+      --accent: #b45309;
+      --bg: #f4f7f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --success: #059669;
+      --success-bg: #d1fae5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 20px 28px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.2px; }
+    header p { font-size: 0.9rem; opacity: 0.9; }
+    .badge-db {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-value { font-size: 1.85rem; font-weight: 700; color: var(--primary-dark); margin: 4px 0; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover { background: var(--primary-light); color: var(--primary-dark); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .field input:focus, .field select:focus {
+      outline: 2px solid var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 6px; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-success { background: var(--success-bg); color: var(--success); }
+
+    /* Filters */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .toolbar input, .toolbar select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.88rem;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    tr.done-row td { opacity: 0.65; }
+    tr.done-row td.title-cell { text-decoration: line-through; }
+
+    /* Badges */
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .pill-high { background: var(--danger-bg); color: var(--danger); }
+    .pill-medium { background: var(--warn-bg); color: var(--warn); }
+    .pill-low { background: #e2e8f0; color: #475569; }
+    .pill-success { background: var(--success-bg); color: var(--success); }
+    .pill-primary { background: var(--primary-light); color: var(--primary-dark); }
+
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .empty { text-align: center; padding: 26px; color: var(--muted); font-size: 0.92rem; }
+    .error-msg { color: var(--danger); font-size: 0.86rem; margin-top: 8px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>StudyPlanner</h1>
+        <p>Smart Academic Task Tracker, Assignment Deadlines &amp; GPA Calculator</p>
+      </div>
+      <div class="badge-db">Connected to SQLite Database</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Summary KPIs -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Academic Tasks</div>
+        <div class="kpi-value" id="kpi-tasks">0</div>
+        <div class="kpi-sub" id="kpi-tasks-sub">0 pending / 0 completed</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Upcoming Deadlines</div>
+        <div class="kpi-value" id="kpi-upcoming">0</div>
+        <div class="kpi-sub" id="kpi-overdue-sub">0 overdue assignments</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Current GPA (4.00)</div>
+        <div class="kpi-value" id="kpi-gpa">0.00</div>
+        <div class="kpi-sub" id="kpi-credits-sub">0.0 credit hours</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tasks', this)">1. Academic Tasks</button>
+      <button class="tab-btn" onclick="switchTab('assignments', this)">2. Assignment Deadlines</button>
+      <button class="tab-btn" onclick="switchTab('gpa', this)">3. GPA Calculator</button>
+    </nav>
+
+    <!-- Panel 1: Tasks -->
+    <section id="panel-tasks" class="panel active">
+      <div class="card">
+        <h2>Add New Study Task</h2>
+        <form id="task-form" class="form-grid">
+          <div class="field">
+            <label for="task-title">Task Title</label>
+            <input id="task-title" type="text" placeholder="e.g., Review Chapter 4 Slides" required />
+          </div>
+          <div class="field">
+            <label for="task-course">Course</label>
+            <input id="task-course" type="text" placeholder="e.g., Project Management" required />
+          </div>
+          <div class="field">
+            <label for="task-priority">Priority</label>
+            <select id="task-priority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" style="width:100%">+ Add Task</button>
+          </div>
+        </form>
+        <div id="task-error" class="error-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>My Study Tasks</h2>
+        <div class="toolbar">
+          <input id="task-search" type="text" placeholder="Search task or course..." oninput="loadTasks()" />
+          <select id="task-filter-status" onchange="loadTasks()">
+            <option value="">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+          </select>
+          <select id="task-filter-priority" onchange="loadTasks()">
+            <option value="">All Priorities</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Course</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tasks-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Assignments -->
+    <section id="panel-assignments" class="panel">
+      <div class="card">
+        <h2>Add Assignment Deadline</h2>
+        <form id="assignment-form" class="form-grid">
+          <div class="field">
+            <label for="asg-title">Assignment Title</label>
+            <input id="asg-title" type="text" placeholder="e.g., Lab Report 2" required />
+          </div>
+          <div class="field">
+            <label for="asg-course">Course</label>
+            <input id="asg-course" type="text" placeholder="e.g., Software Engineering" required />
+          </div>
+          <div class="field">
+            <label for="asg-due">Due Date</label>
+            <input id="asg-due" type="date" required />
+          </div>
+          <div class="field">
+            <label for="asg-priority">Priority</label>
+            <select id="asg-priority">
+              <option value="High" selected>High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="asg-notes">Notes (Optional)</label>
+            <input id="asg-notes" type="text" placeholder="e.g., Submit PDF on Blackboard" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" style="width:100%">+ Add Deadline</button>
+          </div>
+        </form>
+        <div id="asg-error" class="error-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Upcoming &amp; Past Deadlines</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Assignment</th>
+                <th>Course</th>
+                <th>Due Date</th>
+                <th>Countdown</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="assignments-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 3: GPA Calculator -->
+    <section id="panel-gpa" class="panel">
+      <div class="card">
+        <h2>Add Course to GPA Calculator (4.00 Scale)</h2>
+        <form id="gpa-form" class="form-grid">
+          <div class="field">
+            <label for="gpa-course">Course Name</label>
+            <input id="gpa-course" type="text" placeholder="e.g., CS301 - Algorithms" required />
+          </div>
+          <div class="field">
+            <label for="gpa-credits">Credit Hours</label>
+            <input id="gpa-credits" type="number" step="0.5" min="0.5" max="12" value="3" required />
+          </div>
+          <div class="field">
+            <label for="gpa-grade">Grade</label>
+            <select id="gpa-grade">
+              <option value="A+">A+ (4.00)</option>
+              <option value="A">A (3.75)</option>
+              <option value="B+">B+ (3.50)</option>
+              <option value="B">B (3.00)</option>
+              <option value="C+">C+ (2.50)</option>
+              <option value="C">C (2.00)</option>
+              <option value="D+">D+ (1.50)</option>
+              <option value="D">D (1.00)</option>
+              <option value="F">F (0.00)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gpa-semester">Semester</label>
+            <input id="gpa-semester" type="text" value="1447 / 1448 H" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary" style="width:100%">+ Add Course</button>
+          </div>
+        </form>
+        <div id="gpa-error" class="error-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Recorded Courses</span>
+          <span class="pill pill-primary" id="gpa-banner">GPA: 0.00 | Credits: 0</span>
+        </h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Semester</th>
+                <th>Credits</th>
+                <th>Grade</th>
+                <th>Points</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="gpa-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("panel-" + name).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    async function loadSummary() {
+      const res = await fetch("/api/summary");
+      const data = await res.json();
+      document.getElementById("kpi-tasks").textContent = data.total_tasks;
+      document.getElementById("kpi-tasks-sub").textContent =
+        `${data.pending_tasks} pending / ${data.completed_tasks} completed`;
+      document.getElementById("kpi-upcoming").textContent = data.upcoming_assignments;
+      document.getElementById("kpi-overdue-sub").textContent =
+        `${data.overdue_assignments} overdue assignments`;
+      document.getElementById("kpi-gpa").textContent = Number(data.gpa).toFixed(2);
+      document.getElementById("kpi-credits-sub").textContent =
+        `${data.total_credits} credit hours`;
+    }
+
+    // ---- Tasks ----
+    async function loadTasks() {
+      const search = encodeURIComponent(document.getElementById("task-search").value.trim());
+      const status = encodeURIComponent(document.getElementById("task-filter-status").value);
+      const priority = encodeURIComponent(document.getElementById("task-filter-priority").value);
+
+      const res = await fetch(`/api/tasks?search=${search}&status=${status}&priority=${priority}`);
+      const tasks = await res.json();
+      const tbody = document.getElementById("tasks-tbody");
+
+      if (!tasks.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty">No tasks found. Add your first study task above!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = tasks.map(t => {
+        const pClass = t.priority === "High" ? "pill-high" : (t.priority === "Medium" ? "pill-medium" : "pill-low");
+        const isDone = t.status === "Completed";
+        const nextStatus = isDone ? "Pending" : "Completed";
+        return `
+          <tr class="${isDone ? "done-row" : ""}">
+            <td class="title-cell"><strong>${esc(t.title)}</strong></td>
+            <td>${esc(t.course_name)}</td>
+            <td><span class="pill ${pClass}">${esc(t.priority)}</span></td>
+            <td><span class="pill ${isDone ? "pill-success" : "pill-primary"}">${esc(t.status)}</span></td>
+            <td class="actions">
+              <button class="btn btn-sm ${isDone ? "btn-outline" : "btn-success"}" onclick="toggleTask(${t.id}, '${nextStatus}')">
+                ${isDone ? "Reopen" : "Complete"}
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="deleteTask(${t.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("task-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("task-error");
+      errEl.textContent = "";
+      const payload = {
+        title: document.getElementById("task-title").value.trim(),
+        course_name: document.getElementById("task-course").value.trim(),
+        priority: document.getElementById("task-priority").value,
+      };
+      const res = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        errEl.textContent = err.error || "Failed to add task.";
+        return;
+      }
+      e.target.reset();
+      await Promise.all([loadTasks(), loadSummary()]);
+    });
+
+    async function toggleTask(id, status) {
+      await fetch(`/api/tasks/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      await Promise.all([loadTasks(), loadSummary()]);
+    }
+
+    async function deleteTask(id) {
+      await fetch(`/api/tasks/${id}`, { method: "DELETE" });
+      await Promise.all([loadTasks(), loadSummary()]);
+    }
+
+    // ---- Assignments ----
+    async function loadAssignments() {
+      const res = await fetch("/api/assignments");
+      const items = await res.json();
+      const tbody = document.getElementById("assignments-tbody");
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">No assignments yet. Add a deadline above!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(a => {
+        const isSub = a.status === "Submitted";
+        let countdownBadge = "";
+        if (isSub) {
+          countdownBadge = `<span class="pill pill-success">Submitted</span>`;
+        } else if (a.is_overdue) {
+          countdownBadge = `<span class="pill pill-high">Overdue (${Math.abs(a.days_left)}d)</span>`;
+        } else if (a.days_left === 0) {
+          countdownBadge = `<span class="pill pill-high">Due Today</span>`;
+        } else if (a.is_due_soon) {
+          countdownBadge = `<span class="pill pill-medium">Due in ${a.days_left}d</span>`;
+        } else {
+          countdownBadge = `<span class="pill pill-primary">${a.days_left} days left</span>`;
+        }
+
+        const nextStatus = isSub ? "Pending" : "Submitted";
+        return `
+          <tr class="${isSub ? "done-row" : ""}">
+            <td class="title-cell">
+              <strong>${esc(a.title)}</strong>
+              ${a.notes ? `<div style="font-size:0.78rem;color:var(--muted)">${esc(a.notes)}</div>` : ""}
+            </td>
+            <td>${esc(a.course_name)}</td>
+            <td>${esc(a.due_date)}</td>
+            <td>${countdownBadge}</td>
+            <td><span class="pill ${isSub ? "pill-success" : "pill-low"}">${esc(a.status)}</span></td>
+            <td class="actions">
+              <button class="btn btn-sm ${isSub ? "btn-outline" : "btn-success"}" onclick="toggleAssignment(${a.id}, '${nextStatus}')">
+                ${isSub ? "Undo" : "Mark Submitted"}
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="deleteAssignment(${a.id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("assignment-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("asg-error");
+      errEl.textContent = "";
+      const payload = {
+        title: document.getElementById("asg-title").value.trim(),
+        course_name: document.getElementById("asg-course").value.trim(),
+        due_date: document.getElementById("asg-due").value,
+        priority: document.getElementById("asg-priority").value,
+        notes: document.getElementById("asg-notes").value.trim(),
+      };
+      const res = await fetch("/api/assignments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        errEl.textContent = err.error || "Failed to add assignment.";
+        return;
+      }
+      e.target.reset();
+      await Promise.all([loadAssignments(), loadSummary()]);
+    });
+
+    async function toggleAssignment(id, status) {
+      await fetch(`/api/assignments/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      await Promise.all([loadAssignments(), loadSummary()]);
+    }
+
+    async function deleteAssignment(id) {
+      await fetch(`/api/assignments/${id}`, { method: "DELETE" });
+      await Promise.all([loadAssignments(), loadSummary()]);
+    }
+
+    // ---- GPA Calculator ----
+    async function loadGPA() {
+      const res = await fetch("/api/gpa");
+      const data = await res.json();
+      document.getElementById("gpa-banner").textContent =
+        `GPA: ${Number(data.gpa).toFixed(2)} | Credits: ${data.total_credits}`;
+
+      const tbody = document.getElementById("gpa-tbody");
+      if (!data.courses.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">No courses added yet. Add a course above to calculate your GPA!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.courses.map(c => `
+        <tr>
+          <td><strong>${esc(c.course_name)}</strong></td>
+          <td>${esc(c.semester)}</td>
+          <td>${c.credit_hours}</td>
+          <td><span class="pill pill-primary">${esc(c.grade_letter)}</span></td>
+          <td>${Number(c.grade_points).toFixed(2)}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="deleteGPACourse(${c.id})">Delete</button></td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("gpa-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("gpa-error");
+      errEl.textContent = "";
+      const payload = {
+        course_name: document.getElementById("gpa-course").value.trim(),
+        credit_hours: parseFloat(document.getElementById("gpa-credits").value),
+        grade_letter: document.getElementById("gpa-grade").value,
+        semester: document.getElementById("gpa-semester").value.trim(),
+      };
+      const res = await fetch("/api/gpa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        errEl.textContent = err.error || "Failed to add course.";
+        return;
+      }
+      document.getElementById("gpa-course").value = "";
+      await Promise.all([loadGPA(), loadSummary()]);
+    });
+
+    async function deleteGPACourse(id) {
+      await fetch(`/api/gpa/${id}`, { method: "DELETE" });
+      await Promise.all([loadGPA(), loadSummary()]);
+    }
+
+    // Initial load
+    Promise.all([loadSummary(), loadTasks(), loadAssignments(), loadGPA()]);
+  </script>
+</body>
+</html>
